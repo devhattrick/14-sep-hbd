@@ -22,7 +22,7 @@ export type GalleryPhoto = {
 
 export const birthday = {
   /* ─── ตัวตน ─────────────────────────────────────────────── */
-  name: "Beem",
+  name: "Beam",
   /** ใช้โชว์ใต้คำว่า Happy Birthday */
   nickname: "My BaBy 💗",
   birthdayLabel: "14 September",
