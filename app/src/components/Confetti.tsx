@@ -1,11 +1,8 @@
 import { useEffect, useRef } from 'react'
-import confetti from 'canvas-confetti'
 import { useReducedMotion } from 'framer-motion'
+import { fireConfetti, resetConfetti } from '../lib/confetti'
 
 const COLORS = ['#8ED8FF', '#FFB6D9', '#FF5C9A', '#FFFFFF', '#FFE3F1', '#C9A7FF']
-const HEART = confetti.shapeFromText
-  ? confetti.shapeFromText({ text: '💗', scalar: 2 })
-  : undefined
 
 type Props = {
   /** Runs the celebration burst + a gentle drizzle while true. */
@@ -28,7 +25,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
     const base = small ? 55 : 110
 
     const fire = (originX: number, angle: number, count: number) =>
-      confetti({
+      fireConfetti({
         particleCount: count,
         angle,
         spread: 68,
@@ -39,7 +36,6 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
         ticks: 220,
         origin: { x: originX, y: 0.72 },
         colors: COLORS,
-        disableForReducedMotion: true,
       })
 
     // opening cannons from both corners
@@ -55,7 +51,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
     // slow drizzle of hearts + paper from the top
     const drizzle = window.setInterval(() => {
       if (document.hidden) return
-      confetti({
+      fireConfetti({
         particleCount: small ? 3 : 6,
         startVelocity: 0,
         gravity: 0.42,
@@ -64,8 +60,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
         spread: 90,
         origin: { x: Math.random(), y: -0.08 },
         colors: COLORS,
-        shapes: HEART ? ([HEART, 'circle', 'square'] as never) : undefined,
-        disableForReducedMotion: true,
+        shapes: ['heart', 'circle', 'square'],
       })
     }, 620)
 
@@ -73,7 +68,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
       window.clearInterval(drizzle)
       timers.current.forEach(window.clearTimeout)
       timers.current = []
-      confetti.reset()
+      resetConfetti()
     }
   }, [active, reduce])
 
@@ -81,7 +76,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
   useEffect(() => {
     if (!burstKey || reduce) return
     const origin = burstOrigin ?? { x: 0.5, y: 0.5 }
-    confetti({
+    fireConfetti({
       particleCount: 44,
       spread: 360,
       startVelocity: 26,
@@ -91,8 +86,7 @@ export default function Confetti({ active, burstKey = 0, burstOrigin }: Props) {
       scalar: 1.1,
       origin,
       colors: COLORS,
-      shapes: HEART ? ([HEART, 'circle'] as never) : undefined,
-      disableForReducedMotion: true,
+      shapes: ['heart', 'circle'],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [burstKey])

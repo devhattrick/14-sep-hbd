@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import confetti from 'canvas-confetti'
 import { christmas, type GiftItem } from '../../data/christmas'
+import { fireConfetti, resetConfetti } from '../../lib/confetti'
 import GiftBox from './GiftBox'
 import GiftMedia from './GiftMedia'
 
@@ -93,21 +93,15 @@ export default function Unboxing({ onOpen, onNext, onSelect }: Props) {
   useEffect(() => {
     if (phase !== 'flying') return
     const origin = { x: 0.5, y: 0.62 }
-    const shared = { origin, colors: GOLD, disableForReducedMotion: true, zIndex: 60 }
+    const shared = { origin, colors: GOLD }
     const small = window.innerWidth < 768
-    void confetti({ ...shared, particleCount: small ? 90 : 170, spread: 100, startVelocity: small ? 44 : 62, ticks: 260, gravity: 0.8 })
-    const snow = confetti.shapeFromText({ text: '❄', scalar: 2.4, color: '#FFFFFF' })
+    fireConfetti({ ...shared, particleCount: small ? 90 : 170, spread: 100, startVelocity: small ? 44 : 62, ticks: 260, gravity: 0.8 })
     const id = window.setTimeout(() => {
-      void confetti({ ...shared, particleCount: small ? 26 : 46, spread: 150, startVelocity: 40, ticks: 340, gravity: 0.45, scalar: 2.2, shapes: [snow] })
+      fireConfetti({ ...shared, particleCount: small ? 26 : 46, spread: 150, startVelocity: 40, ticks: 340, gravity: 0.45, scalar: 2, colors: ['#FFFFFF', '#CFEBF5'], shapes: ['snow'] })
     }, 260)
     return () => window.clearTimeout(id)
   }, [phase])
-  useEffect(
-    () => () => {
-      confetti.reset()
-    },
-    [],
-  )
+  useEffect(() => resetConfetti, [])
 
   const open = useCallback(() => {
     onOpen()
