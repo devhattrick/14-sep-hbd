@@ -1,0 +1,104 @@
+.font-xmas {
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+}
+
+.xmas-gold {
+  /* room for the script's long swashes, which background-clip would cut off */
+  padding: 0.12em 0.15em 0.2em;
+  background: linear-gradient(100deg, #f7d58a 0%, #fff6d6 28%, #eebc55 52%, #fff3c9 76%, #e9b44a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(255, 205, 105, 0.45));
+}
+
+.xmas-btn,
+.xmas-btn-quiet {
+  min-height: 52px;
+  border-radius: 999px;
+  padding: 0 2rem;
+  font-family: 'Poppins', 'Noto Sans Thai', sans-serif;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+.xmas-btn {
+  color: #fff;
+  background: linear-gradient(180deg, #d02c3b, #a51624);
+  box-shadow:
+    0 0 0 3px #f3cd74,
+    0 14px 32px -10px rgba(90, 0, 12, 0.8);
+}
+.xmas-btn-quiet {
+  color: #12393c;
+  background: rgba(255, 255, 255, 0.8);
+}
+.xmas-btn:hover,
+.xmas-btn-quiet:hover {
+  transform: translateY(-2px);
+}
+.xmas-btn:active,
+.xmas-btn-quiet:active {
+  transform: scale(0.96);
+}
+.xmas-btn:focus-visible,
+.xmas-btn-quiet:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+
+/* ── gift box ─────────────────────────────────────────────── */
+.xmas-3d {
+  transform-style: preserve-3d;
+}
+.xmas-wall {
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, transparent 41%, #b97b1b 41%, #ffe59c 46%, #f0be4e 54%, #b97b1b 59%, transparent 59%),
+    radial-gradient(circle, rgba(255, 235, 190, 0.55) 0 7%, transparent 8%) 0 0 / 22% 26%,
+    linear-gradient(160deg, #d93444, #a01524);
+}
+.xmas-lid {
+  background:
+    linear-gradient(90deg, transparent 41%, #b97b1b 41%, #ffe59c 46%, #f0be4e 54%, #b97b1b 59%, transparent 59%),
+    linear-gradient(180deg, #e8485a, #b31b2b);
+}
+.xmas-lid-top {
+  background:
+    linear-gradient(90deg, transparent 42%, #ffe59c 42%, #f0be4e 58%, transparent 58%),
+    linear-gradient(0deg, transparent 42%, #ffe59c 42%, #f0be4e 58%, transparent 58%),
+    linear-gradient(140deg, #ee5767, #c22536);
+}
+.xmas-inside {
+  background: linear-gradient(180deg, #fff4c8, #f2b84a 60%, #a3611a);
+}
+
+.xmas-rays {
+  position: absolute;
+  width: 170vmax;
+  height: 170vmax;
+  left: -85vmax;
+  top: -85vmax;
+  background:
+    radial-gradient(circle, rgba(255, 236, 170, 0.85) 0, rgba(255, 215, 120, 0.25) 14%, transparent 32%),
+    repeating-conic-gradient(rgba(255, 226, 150, 0.2) 0deg 7deg, transparent 11deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 58%);
+  mask-image: radial-gradient(circle, #000 0, transparent 58%);
+  animation: xmas-spin 60s linear infinite;
+}
+@keyframes xmas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.xmas-aurora {
+  background:
+    radial-gradient(40% 45% at 30% 30%, rgba(80, 230, 175, 0.26), transparent 70%),
+    radial-gradient(35% 40% at 62% 22%, rgba(90, 190, 235, 0.2), transparent 70%);
+  animation: xmas-aurora 16s ease-in-out infinite alternate;
+}
+@keyframes xmas-aurora {
+  to {
+    transform: translateX(9%) scaleY(1.2);
+  }
+}
