@@ -1,11 +1,11 @@
 /**
- * A tiny music box, synthesised in the browser: "Jingle Bells" (1857) then
- * "We Wish You a Merry Christmas" (traditional), looping. Both tunes are in the
- * public domain, and nothing has to be downloaded.
+ * A tiny music box, synthesised in the browser. Christmas: "Jingle Bells" (1857)
+ * then "We Wish You a Merry Christmas" (traditional). New Year: "Auld Lang Syne"
+ * (traditional). All are in the public domain, and nothing has to be downloaded.
  */
 
 type Note = [midi: number, beats: number]
-type Tune = { beat: number; bar: number; melody: Note[]; bass: number[] }
+export type Tune = { beat: number; bar: number; melody: Note[]; bass: number[] }
 
 const jingle: Tune = {
   beat: 0.31,
@@ -37,12 +37,32 @@ const wish: Tune = {
   bass: [0, 48, 53, 50, 55, 52, 57, 53, 48],
 }
 
+const auldLangSyne: Tune = {
+  beat: 0.52,
+  bar: 4,
+  melody: [
+    [0, 3], [67, 1],
+    [72, 1.5], [72, 0.5], [72, 1], [76, 1], [74, 1.5], [72, 0.5], [74, 1], [76, 1],
+    [72, 1.5], [72, 0.5], [76, 1], [79, 1], [81, 3], [81, 1],
+    [79, 1.5], [76, 0.5], [76, 1], [72, 1], [74, 1.5], [72, 0.5], [74, 1], [76, 1],
+    [72, 1.5], [69, 0.5], [69, 1], [67, 1], [72, 3], [81, 1],
+    [79, 1.5], [76, 0.5], [76, 1], [72, 1], [74, 1.5], [72, 0.5], [74, 1], [81, 1],
+    [79, 1.5], [76, 0.5], [76, 1], [79, 1], [81, 3], [84, 1],
+    [79, 1.5], [76, 0.5], [76, 1], [72, 1], [74, 1.5], [72, 0.5], [74, 1], [76, 1],
+    [72, 1.5], [69, 0.5], [69, 1], [67, 1], [72, 4],
+  ],
+  bass: [0, 48, 55, 48, 53, 48, 55, 53, 48, 48, 55, 48, 53, 48, 55, 53, 48],
+}
+
+export const christmasTunes = [jingle, wish, wish]
+export const newYearTunes = [auldLangSyne]
+
 type Scheduled = { at: number; midi: number; gain: number; decay: number }
 
-function buildLoop() {
+function buildLoop(tunes: Tune[]) {
   const notes: Scheduled[] = []
   let offset = 0
-  for (const tune of [jingle, wish, wish]) {
+  for (const tune of tunes) {
     let t = offset
     for (const [midi, beats] of tune.melody) {
       if (midi) notes.push({ at: t, midi, gain: 0.3, decay: 1.5 })
@@ -67,9 +87,11 @@ export class MusicBox {
   private ctx = new AudioContext()
   private out: GainNode
   private timer = 0
+  private tunes: Tune[]
 
   /** Must be constructed inside a tap/click, or the browser keeps it silent. */
-  constructor(volume: number) {
+  constructor(volume: number, tunes: Tune[]) {
+    this.tunes = tunes
     this.out = this.ctx.createGain()
     this.out.gain.value = volume
     this.out.connect(this.ctx.destination)
@@ -92,10 +114,40 @@ export class MusicBox {
     ;[72, 76, 79, 84, 88, 91, 96].forEach((m, i) => this.pluck(m, start + i * 0.07, 0.2, 1.8))
   }
 
+  /** One clock-like tick, for a countdown. */
+  tick(delay = 0) {
+    this.pluck(84, this.ctx.currentTime + delay, 0.26, 0.5)
+  }
+
+  /** A firework going off some way out over the water. */
+  boom(delay = 0, gain = 0.5) {
+    if (this.ctx.state === 'closed') return
+    const at = this.ctx.currentTime + delay
+    const length = 1.3
+    const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * length, this.ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    const noise = this.ctx.createBufferSource()
+    noise.buffer = buffer
+    const filter = this.ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(900, at)
+    filter.frequency.exponentialRampToValueAtTime(70, at + length)
+    const env = this.ctx.createGain()
+    env.gain.setValueAtTime(0.0001, at)
+    env.gain.exponentialRampToValueAtTime(gain, at + 0.012)
+    env.gain.exponentialRampToValueAtTime(0.0001, at + length)
+    noise.connect(filter)
+    filter.connect(env)
+    // straight to the speakers: the music box echo would turn it to mud
+    env.connect(this.ctx.destination)
+    noise.start(at)
+  }
+
   /** Queues notes just ahead of the audio clock, so suspend/resume stays in time. */
   start(delay = 0) {
     if (this.timer) return
-    const { notes, length } = buildLoop()
+    const { notes, length } = buildLoop(this.tunes)
     let loopStart = this.ctx.currentTime + delay
     let i = 0
     const pump = () => {

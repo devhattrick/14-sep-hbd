@@ -2,15 +2,16 @@
    🗓️  รายการ Event ทั้งหมดของเว็บ
    ────────────────────────────────────────────────────────────────
    เว็บจะเปิด Event ที่ "มาถึงล่าสุด" ให้เอง และค้างไว้จนถึง Event ถัดไป
-   เช่น 25 Dec → 13 Sep = Christmas,  14 Sep → 24 Dec = Birthday
+   เช่น 1 Jan → 13 Sep = New Year,  14 Sep → 24 Dec = Birthday,
+   25 Dec → 31 Dec = Christmas
 
    เพิ่ม Event ใหม่:
      1) เพิ่ม 1 รายการใน events ด้านล่าง
      2) สร้างหน้าใน src/events/ แล้วผูก id ไว้ใน src/App.tsx
-   ลิงก์ตรงไปที่ Event:  ?event=christmas  หรือ  ?event=birthday
+   ลิงก์ตรงไปที่ Event:  ?event=newyear  ?event=christmas  ?event=birthday
    ──────────────────────────────────────────────────────────────── */
 
-export type EventId = 'birthday' | 'christmas'
+export type EventId = 'birthday' | 'christmas' | 'newyear'
 
 export type SiteEvent = {
   id: EventId
@@ -26,6 +27,16 @@ export type SiteEvent = {
 }
 
 export const events: SiteEvent[] = [
+  {
+    id: 'newyear',
+    month: 1,
+    day: 1,
+    emoji: '🎆',
+    name: 'Happy New Year 2027',
+    dateLabel: '1 January',
+    pageTitle: 'Happy New Year 2027 น้องบีมคนสวย 🤍',
+    themeColor: '#070B26',
+  },
   {
     id: 'birthday',
     month: 9,

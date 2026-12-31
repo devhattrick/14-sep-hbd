@@ -6,6 +6,7 @@ import { useAppHeight } from './lib/hooks'
 const experiences: Record<EventId, React.LazyExoticComponent<React.ComponentType>> = {
   birthday: lazy(() => import('./events/BirthdayExperience')),
   christmas: lazy(() => import('./events/ChristmasExperience')),
+  newyear: lazy(() => import('./events/NewYearExperience')),
 }
 
 export default function App() {

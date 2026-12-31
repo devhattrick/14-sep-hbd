@@ -1,0 +1,161 @@
+.ny-script {
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+}
+.ny-numerals {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.ny-gold {
+  /* room for swashes, which background-clip would cut off */
+  padding: 0.1em 0.12em 0.16em;
+  background: linear-gradient(100deg, #f7d58a, #fff6d6 30%, #f0c05c 54%, #fff3c9 78%, #ecb94f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ny-outline {
+  color: rgba(190, 200, 255, 0.1);
+  -webkit-text-stroke: 1.5px rgba(205, 213, 255, 0.75);
+}
+.ny-sunrise-year {
+  background: linear-gradient(180deg, #e2607f, #ef8a4e 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ny-btn,
+.ny-btn-quiet {
+  min-height: 52px;
+  border-radius: 999px;
+  padding: 0 2rem;
+  font-family: 'Poppins', 'Noto Sans Thai', sans-serif;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+.ny-btn {
+  color: #1b1c45;
+  background: linear-gradient(180deg, #ffe6a3, #f3bd52);
+  box-shadow: 0 14px 34px -12px rgba(243, 189, 82, 0.75);
+}
+.ny-btn-quiet {
+  color: #fff;
+  background: rgba(20, 26, 72, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.ny-btn:hover,
+.ny-btn-quiet:hover {
+  transform: translateY(-2px);
+}
+.ny-btn:active,
+.ny-btn-quiet:active {
+  transform: scale(0.96);
+}
+.ny-btn:focus-visible,
+.ny-btn-quiet:focus-visible,
+.ny-tile:focus-visible {
+  outline: 3px solid #5b6ee0;
+  outline-offset: 4px;
+}
+
+/* ── moments ──────────────────────────────────────────────── */
+.ny-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fffdf8;
+  padding: 9px 9px 0;
+  box-shadow: 0 26px 60px -18px rgba(0, 0, 20, 0.85);
+}
+.ny-card img,
+.ny-card video {
+  border-radius: 7px;
+}
+/* as wide as the phone allows, but never taller than the space above the button */
+.ny-hero {
+  width: min(78vw, 46vh, 460px);
+}
+.ny-hero-tall {
+  width: min(70vw, 35vh, 370px);
+}
+.ny-caption {
+  padding: 0.55rem 0.2rem 0.7rem;
+  font-family: 'Dancing Script', cursive;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.7vh, 1.6rem);
+  line-height: 1.15;
+  color: #25305e;
+}
+.ny-tile {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .ny-tile:hover {
+    transform: scale(1.025);
+  }
+}
+
+/* ── sea and sky ──────────────────────────────────────────── */
+.ny-night-sky {
+  background: linear-gradient(180deg, #050820 0%, #0d1440 48%, #2a2566 82%, #51397f 100%);
+}
+.ny-night-sea {
+  background: linear-gradient(180deg, #2b2560 0%, #111543 28%, #060922 100%);
+}
+.ny-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: ny-twinkle 4.5s ease-in-out infinite;
+}
+@keyframes ny-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+.ny-dawn {
+  opacity: 0;
+  transition: opacity 2.6s ease;
+}
+.ny-dawn-on {
+  opacity: 1;
+}
+.ny-dawn-sky {
+  background: linear-gradient(180deg, #a9d3f2 0%, #dfe9f3 40%, #ffe3d0 72%, #ffc795 100%);
+}
+.ny-dawn-sea {
+  background: linear-gradient(180deg, #ffc9a0 0%, #a9c9d6 22%, #6fb0c9 70%, #8fc7d6 100%);
+}
+.ny-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(44vw, 260px);
+  aspect-ratio: 1;
+  margin-left: calc(min(44vw, 260px) / -2);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff3c4, #ffb35c);
+  box-shadow: 0 0 90px 40px rgba(255, 214, 140, 0.75);
+  transform: translateY(125%);
+  transition: transform 5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
+}
+.ny-dawn-on .ny-sun {
+  transform: translateY(62%);
+}
+.ny-glint {
+  position: absolute;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: rgba(190, 200, 255, 0.4);
+  animation: ny-glint 3.6s ease-in-out infinite;
+}
+.ny-glint-dawn {
+  background: rgba(255, 246, 220, 0.95);
+}
+@keyframes ny-glint {
+  50% {
+    opacity: 0.15;
+    transform: translateX(-50%) scaleX(0.5);
+  }
+}
