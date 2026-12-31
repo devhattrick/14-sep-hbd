@@ -27,12 +27,24 @@ export const newyear = {
   oldYear: '2026',
   year: '2027',
 
+  /** เวลาที่พลุแตก: เที่ยงคืนตามเวลาไทย นับถอยหลังเองตามเวลาจริง */
+  midnight: '2027-01-01T00:00:00+07:00',
+  /** หน้าจอระหว่างรอเที่ยงคืน */
+  waiting: {
+    until: 'until 2027',
+    units: ['hours', 'minutes', 'seconds'],
+    soundOff: 'Turn the sound on',
+    soundOffHint: 'So you can hear midnight arrive',
+    soundOn: 'Stay right here. The fireworks start by themselves.',
+  },
+
+  /** หน้าจอเมื่อเปิดหลังเที่ยงคืนไปแล้ว */
   start: {
     lead: 'The first wish of the year is for',
     cta: 'Start the countdown',
     hint: 'Turn your sound on',
   },
-  /** นับถอยหลังจากเลขนี้ */
+  /** ตัวเลขใหญ่เต็มจอเริ่มจากเลขนี้ */
   countFrom: 5,
 
   show: { skip: 'Skip to the sunrise' },

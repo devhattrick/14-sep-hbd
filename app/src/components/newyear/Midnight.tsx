@@ -4,28 +4,58 @@ import { newyear } from '../../data/newyear'
 import { FireworkSky, PALETTES } from '../../lib/fireworkSky'
 import MomentMedia from './MomentMedia'
 
-type Phase = 'ready' | 'counting' | 'midnight' | 'show'
+type Phase = 'waiting' | 'ready' | 'counting' | 'midnight' | 'show'
 type Props = {
+  playing: boolean
+  onSound: () => void
+  /** One second of the real countdown's last few. */
+  onTick: () => void
+  /** The real midnight. */
+  onStrike: () => void
   /** Runs inside the tap, so sound is allowed to start. */
   onStart: () => void
   onBoom: (gain?: number) => void
   onDone: () => void
 }
 
-const { items, countFrom, finale, name, oldYear, start, show, year } = newyear
+const { items, countFrom, finale, name, oldYear, start, show, waiting, year } = newyear
+const TARGET = Date.parse(newyear.midnight)
+const secondsLeft = () => Math.max(0, Math.ceil((TARGET - Date.now()) / 1000))
 const MIDNIGHT = 6200
 const FLIGHT = 600
 /** Cards left on the pile under the newest one. */
 const PILE = 4
 const tilt = (i: number) => (i % 2 ? 1 : -1) * (2 + ((i * 7) % 5))
 
+/** Hours, minutes and seconds; every digit has its own cell, so nothing shifts as it runs. */
+function Clock({ seconds }: { seconds: number }) {
+  const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+  return (
+    <div role="timer" className="flex justify-center gap-[4.5vw] sm:gap-9">
+      {parts.map((value, i) => (
+        <div key={waiting.units[i]}>
+          <p className="ny-numerals flex justify-center text-[min(19vw,17vh)] leading-none">
+            {[...String(value).padStart(2, '0')].map((digit, k) => (
+              <span key={k} className="ny-gold ny-digit">
+                {digit}
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 font-body text-sm text-[#C5CCF5] sm:text-base">{waiting.units[i]}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** Countdown → 2027 in sparks → one firework for every photo and clip. */
-export default function Midnight({ onStart, onBoom, onDone }: Props) {
+export default function Midnight({ playing, onSound, onTick, onStrike, onStart, onBoom, onDone }: Props) {
   const reduce = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const sky = useRef<FireworkSky | null>(null)
-  const [phase, setPhase] = useState<Phase>('ready')
-  const [count, setCount] = useState(countFrom)
+  const [phase, setPhase] = useState<Phase>(() => (secondsLeft() > 0 ? 'waiting' : 'ready'))
+  /** Real seconds to midnight while waiting; the short countdown's own once it is over. */
+  const [count, setCount] = useState(() => secondsLeft() || countFrom)
   /** How many moments have come out of the sky so far. */
   const [shown, setShown] = useState(0)
 
@@ -37,6 +67,37 @@ export default function Midnight({ onStart, onBoom, onDone }: Props) {
       sky.current = null
     }
   }, [])
+
+  /* Read from the clock every time, so a phone that slept catches up when it wakes. */
+  useEffect(() => {
+    if (phase !== 'waiting') return
+    let id = 0
+    const sync = () => {
+      window.clearTimeout(id)
+      const left = secondsLeft()
+      if (left > 0) {
+        setCount(left)
+        id = window.setTimeout(sync, (TARGET - Date.now()) % 1000 || 1000)
+      } else if (!document.hidden) {
+        // nobody is looking at a hidden tab: the fireworks wait for them
+        onStrike()
+        if (reduce) onDone()
+        else setPhase('midnight')
+      }
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.clearTimeout(id)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [phase, reduce, onStrike, onDone])
+
+  const lastSeconds = phase === 'waiting' && count <= countFrom
+  useEffect(() => {
+    if (lastSeconds) onTick()
+  }, [lastSeconds, count, onTick])
+  const bigCount = phase === 'counting' || (lastSeconds && !reduce)
 
   const begin = useCallback(() => {
     onStart()
@@ -107,6 +168,35 @@ export default function Midnight({ onStart, onBoom, onDone }: Props) {
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
 
       <AnimatePresence>
+        {phase === 'waiting' && !bigCount && (
+          <motion.div
+            key="waiting"
+            className="absolute inset-0 flex flex-col items-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(6.5rem,15vh)]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.3 } }}
+            transition={{ duration: 1.2 }}
+          >
+            <p className="font-display text-lg italic text-[#D5DBFF] sm:text-2xl">{start.lead}</p>
+            <h1 className="mt-3 font-display text-[2.3rem] font-semibold leading-tight text-white sm:text-6xl">
+              {name}
+            </h1>
+            <div className="mt-[8vh]">
+              <Clock seconds={count} />
+            </div>
+            <p className="mt-4 font-display text-xl italic text-[#D5DBFF] sm:text-2xl">{waiting.until}</p>
+            <div className="mt-auto">
+              {!playing && (
+                <button type="button" className="ny-btn" onClick={onSound}>
+                  {waiting.soundOff}
+                </button>
+              )}
+              <p className="mt-3 font-body text-sm text-[#C5CCF5]">
+                {playing ? waiting.soundOn : waiting.soundOffHint}
+              </p>
+            </div>
+          </motion.div>
+        )}
         {phase === 'ready' && (
           <motion.div
             key="ready"
@@ -146,7 +236,7 @@ export default function Midnight({ onStart, onBoom, onDone }: Props) {
 
       <div aria-live="assertive" className="pointer-events-none absolute inset-0">
         <AnimatePresence>
-          {phase === 'counting' && (
+          {bigCount && (
             <motion.span
               key={count}
               className="ny-numerals ny-gold absolute inset-0 flex items-center justify-center pb-[18vh] text-[min(78vw,58vh)] leading-none"

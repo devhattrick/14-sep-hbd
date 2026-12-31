@@ -20,6 +20,8 @@ export function useEventMusic(options: Options) {
   const box = useRef<MusicBox | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null)
   const wanted = useRef(false)
+  /** The music itself has begun, as opposed to sound only being allowed. */
+  const struck = useRef(false)
 
   /** Must be called from a tap, or the browser keeps it silent. */
   const begin = useCallback(() => {
@@ -36,6 +38,7 @@ export function useEventMusic(options: Options) {
     } else {
       box.current.start(startAt)
     }
+    struck.current = true
     wanted.current = true
     setPlaying(true)
   }, [options])
@@ -43,7 +46,7 @@ export function useEventMusic(options: Options) {
   const setSound = useCallback((on: boolean) => {
     if (on) {
       box.current?.resume()
-      void audio.current?.play().catch(() => {})
+      if (struck.current) void audio.current?.play().catch(() => {})
     } else {
       box.current?.pause()
       audio.current?.pause()
@@ -55,11 +58,40 @@ export function useEventMusic(options: Options) {
     if (wanted.current && !document.hidden) box.current?.boom(0, gain)
   }, [])
 
+  /** One countdown tick, now. */
+  const tick = useCallback(() => {
+    if (wanted.current && !document.hidden) box.current?.tick()
+  }, [])
+
+  /** Starts the music without a tap; heard only if `toggle` has turned sound on. */
+  const strike = useCallback(() => {
+    struck.current = true
+    if (wanted.current) {
+      box.current?.chime()
+      void audio.current?.play().catch(() => {})
+    }
+    if (!options.file) box.current?.start(1)
+  }, [options])
+
   const toggle = useCallback(() => {
+    if (!box.current) {
+      // first tap on a page that started by itself: this is what unlocks sound
+      const { file, volume, tunes } = options
+      box.current = new MusicBox(volume, tunes)
+      box.current.chime()
+      if (file) {
+        const a = Object.assign(new Audio(withBase(file)), { loop: true, volume })
+        audio.current = a
+        void a.play().then(() => struck.current || a.pause()).catch(() => {})
+      } else if (struck.current) box.current.start(1)
+      wanted.current = true
+      setPlaying(true)
+      return
+    }
     wanted.current = !wanted.current
     setPlaying(wanted.current)
     setSound(wanted.current)
-  }, [setSound])
+  }, [options, setSound])
 
   const stop = useCallback(() => {
     box.current?.destroy()
@@ -67,6 +99,7 @@ export function useEventMusic(options: Options) {
     audio.current?.pause()
     audio.current = null
     wanted.current = false
+    struck.current = false
     setPlaying(false)
   }, [])
 
@@ -82,5 +115,5 @@ export function useEventMusic(options: Options) {
     }
   }, [setSound, stop])
 
-  return { playing, begin, toggle, stop, boom }
+  return { playing, begin, toggle, stop, boom, tick, strike }
 }

@@ -23,11 +23,11 @@ export default function NewYearExperience() {
   const [stage, setStage] = useState<'midnight' | 'sunrise'>('midnight')
   const [started, setStarted] = useState(false)
   const [viewing, setViewing] = useState<Moment | null>(null)
-  const { playing, begin, stop, toggle, boom } = useEventMusic(sound)
+  const { playing, begin, stop, toggle, boom, tick, strike } = useEventMusic(sound)
 
   useScrollLock(stage === 'midnight' || viewing !== null)
 
-  /* Fetch the photos while the countdown is still waiting to be started. */
+  /* Fetch the photos while the countdown is still running. */
   useEffect(() => {
     for (const item of newyear.items) new Image().src = withBase(item.poster ?? item.src)
   }, [])
@@ -36,6 +36,10 @@ export default function NewYearExperience() {
     setStarted(true)
     begin()
   }, [begin])
+  const count = useCallback(() => {
+    setStarted(true)
+    tick()
+  }, [tick])
   const done = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
     setStage('sunrise')
@@ -54,7 +58,7 @@ export default function NewYearExperience() {
         <SeaSky dawn={stage === 'sunrise'} />
       </div>
 
-      {started && (
+      {(started || playing) && (
         <button
           type="button"
           onClick={toggle}
@@ -69,7 +73,16 @@ export default function NewYearExperience() {
 
       <AnimatePresence>
         {stage === 'midnight' ? (
-          <Midnight key="midnight" onStart={start} onBoom={boom} onDone={done} />
+          <Midnight
+            key="midnight"
+            playing={playing}
+            onSound={toggle}
+            onStart={start}
+            onTick={count}
+            onStrike={strike}
+            onBoom={boom}
+            onDone={done}
+          />
         ) : (
           <Sunrise key="sunrise" onReplay={replay} onSelect={setViewing} />
         )}
