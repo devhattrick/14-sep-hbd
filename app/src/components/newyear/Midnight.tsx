@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { newyear } from '../../data/newyear'
+import { withBase } from '../../lib/hooks'
 import { FireworkSky, PALETTES } from '../../lib/fireworkSky'
 import MomentMedia from './MomentMedia'
 
@@ -18,7 +19,7 @@ type Props = {
   onDone: () => void
 }
 
-const { items, countFrom, finale, name, oldYear, start, show, waiting, year } = newyear
+const { items, countFrom, finale, name, start, show, thanks, waiting, year } = newyear
 const TARGET = Date.parse(newyear.midnight)
 const secondsLeft = () => Math.max(0, Math.ceil((TARGET - Date.now()) / 1000))
 const MIDNIGHT = 6200
@@ -200,7 +201,7 @@ export default function Midnight({ playing, onSound, onTick, onStrike, onStart, 
         {phase === 'ready' && (
           <motion.div
             key="ready"
-            className="absolute inset-0 flex flex-col items-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(6.5rem,15vh)]"
+            className="absolute inset-0 flex flex-col items-center overflow-y-auto px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(5rem,11vh)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
@@ -210,8 +211,19 @@ export default function Midnight({ playing, onSound, onTick, onStrike, onStart, 
             <h1 className="mt-3 font-display text-[2.3rem] font-semibold leading-tight text-white sm:text-6xl">
               {name}
             </h1>
-            <p className="ny-numerals ny-outline mt-[7vh] text-[min(33vw,26vh)] leading-none">{oldYear}</p>
-            <div className="mt-auto">
+            <motion.figure
+              className="ny-card ny-thanks mt-[2.5vh] shrink-0"
+              initial={{ opacity: 0, y: reduce ? 0 : 24, rotate: -2 }}
+              animate={{ opacity: 1, y: 0, rotate: -2 }}
+              transition={{ duration: 1, delay: 0.4 }}
+            >
+              <img src={withBase(thanks.src)} alt={thanks.alt} width={1080} height={1440} className="block h-auto w-full" />
+              <figcaption className="ny-caption">{thanks.names}</figcaption>
+            </motion.figure>
+            <p className="mt-[2.5vh] max-w-[19rem] font-display text-lg italic leading-snug text-white [text-wrap:balance] sm:max-w-none sm:text-2xl">
+              {thanks.message}
+            </p>
+            <div className="mt-auto pt-[2.5vh]">
               <button type="button" className="ny-btn" onClick={begin}>
                 {start.cta}
               </button>

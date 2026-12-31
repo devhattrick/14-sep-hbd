@@ -24,7 +24,6 @@ const clip = (n: number, caption: string, alt: string): Moment => ({
 
 export const newyear = {
   name: 'น้องบีมคนสวย 🤍',
-  oldYear: '2026',
   year: '2027',
 
   /** เวลาที่พลุแตก: เที่ยงคืนตามเวลาไทย นับถอยหลังเองตามเวลาจริง */
@@ -43,6 +42,13 @@ export const newyear = {
     lead: 'The first wish of the year is for',
     cta: 'Start the countdown',
     hint: 'Turn your sound on',
+  },
+  /** รูปและข้อความขอบคุณบนหน้านับถอยหลัง */
+  thanks: {
+    src: '/images/newyear/ny-thanks.jpg',
+    alt: 'Our hands making a heart under a firework',
+    names: 'Hattrick 🤍 Beam',
+    message: 'Thank you for every moment we have spent together',
   },
   /** ตัวเลขใหญ่เต็มจอเริ่มจากเลขนี้ */
   countFrom: 5,

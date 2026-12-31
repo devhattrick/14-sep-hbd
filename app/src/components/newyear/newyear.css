@@ -19,10 +19,6 @@
   padding-inline: 0;
   text-align: center;
 }
-.ny-outline {
-  color: rgba(190, 200, 255, 0.1);
-  -webkit-text-stroke: 1.5px rgba(205, 213, 255, 0.75);
-}
 .ny-sunrise-year {
   background: linear-gradient(180deg, #e2607f, #ef8a4e 85%);
   -webkit-background-clip: text;
@@ -75,6 +71,9 @@
 .ny-card img,
 .ny-card video {
   border-radius: 7px;
+}
+.ny-thanks {
+  width: min(62vw, 29vh, 330px);
 }
 /* as wide as the phone allows, but never taller than the space above the button */
 .ny-hero {
